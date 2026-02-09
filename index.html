@@ -1,0 +1,3805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SecureVision Pro - Advanced Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: rgba(37, 99, 235, 0.1);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --purple: #8b5cf6;
+            --dark-bg: #0f172a;
+            --dark-card: #1e293b;
+            --dark-border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 14px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* App Container */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--dark-card);
+            border-right: 1px solid var(--dark-border);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transition: var(--transition);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            transform: translateX(0);
+            will-change: transform;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.closed {
+            transform: translateX(-100%);
+        }
+
+        .logo-container {
+            padding: 20px 15px;
+            border-bottom: 1px solid var(--dark-border);
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.1), transparent);
+            position: sticky;
+            top: 0;
+            background-color: var(--dark-card);
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .logo-subtext {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .nav-section {
+            padding: 15px 0;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 15px 8px;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 1px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            border-left: 3px solid transparent;
+            min-height: 48px;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background-color: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .nav-text {
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .badge {
+            background-color: var(--success);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+            font-weight: 600;
+            min-width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .connection-status {
+            padding: 15px;
+            background-color: rgba(15, 23, 42, 0.8);
+            border-top: 1px solid var(--dark-border);
+            margin-top: auto;
+            position: sticky;
+            bottom: 0;
+            background-color: var(--dark-card);
+            flex-shrink: 0;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success);
+            animation: pulse 2s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Sidebar Overlay for Mobile */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(2px);
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .main-content.full-width {
+            margin-left: 0;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background-color: var(--dark-card);
+            border-bottom: 1px solid var(--dark-border);
+            padding: 0 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background-color: rgba(30, 41, 59, 0.95);
+            flex-wrap: wrap;
+            min-height: 60px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .menu-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .search-input {
+            background-color: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            padding: 10px 15px 10px 40px;
+            color: var(--text-primary);
+            width: 100%;
+            font-size: 14px;
+            transition: var(--transition);
+            height: 40px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notifications {
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .notification-icon {
+            font-size: 18px;
+            color: var(--text-secondary);
+            padding: 8px;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .notifications:hover .notification-icon {
+            color: var(--primary);
+            background-color: rgba(37, 99, 235, 0.1);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background-color: var(--danger);
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 2px solid var(--dark-card);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: var(--transition);
+            flex-shrink: 0;
+            min-width: 0;
+        }
+
+        .user-profile:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 15px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        /* Content Area */
+        .content-wrapper {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            max-height: calc(100vh - var(--header-height));
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background-color: var(--dark-card);
+            border-radius: var(--border-radius);
+            padding: 18px;
+            border: 1px solid var(--dark-border);
+            transition: var(--transition);
+            cursor: pointer;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .stat-icon {
+            font-size: 22px;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        /* Devices Section */
+        .devices-section {
+            margin-bottom: 25px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-title-main {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            font-weight: 600;
+            white-space: nowrap;
+            height: 38px;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background-color: rgba(37, 99, 235, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn.loading {
+            cursor: wait;
+        }
+
+        .btn .fa-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Devices Grid */
+        .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            width: 100%;
+        }
+
+        /* Device Card */
+        .device-card {
+            background-color: var(--dark-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid var(--dark-border);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .device-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: rgba(15, 23, 42, 0.5);
+            border-bottom: 1px solid var(--dark-border);
+            gap: 10px;
+            min-height: 60px;
+        }
+
+        .device-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .device-icon {
+            font-size: 18px;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .device-details {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .device-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+
+        .device-model {
+            font-size: 12px;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+
+        .device-status {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            flex-shrink: 0;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .device-status.idle {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .device-status.offline {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .device-preview {
+            height: 180px;
+            background-color: var(--dark-bg);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .feed-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 15px;
+        }
+
+        .feed-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+            color: var(--dark-border);
+        }
+
+        .live-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .live-feed.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .connecting-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            padding: 15px;
+        }
+
+        .connecting-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(37, 99, 235, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        .device-controls {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background-color: rgba(15, 23, 42, 0.5);
+            flex: 1;
+            min-height: 120px;
+        }
+
+        .control-btn {
+            background-color: rgba(51, 65, 85, 0.5);
+            border: 1px solid var(--dark-border);
+            color: var(--text-secondary);
+            padding: 10px 5px;
+            border-radius: 8px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: var(--transition);
+            min-height: 65px;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background-color: rgba(51, 65, 85, 0.8);
+            border-color: var(--primary);
+            color: var(--text-primary);
+        }
+
+        .control-btn.active {
+            background-color: rgba(37, 99, 235, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .control-btn.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .control-btn.loading {
+            cursor: wait;
+        }
+
+        .control-btn .fa-spinner {
+            display: none;
+            animation: spin 1s linear infinite;
+        }
+
+        .control-btn.loading .fa-spinner {
+            display: block;
+        }
+
+        .control-btn.loading .control-icon:not(.fa-spinner) {
+            display: none;
+        }
+
+        .control-icon {
+            font-size: 15px;
+        }
+
+        /* Recording Indicator */
+        .recording-indicator {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background-color: rgba(239, 68, 68, 0.8);
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-size: 9px;
+            color: white;
+            animation: pulse 1.5s infinite;
+            z-index: 5;
+        }
+
+        .recording-dot {
+            width: 5px;
+            height: 5px;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+        /* Activity Log */
+        .activity-feed {
+            background-color: var(--dark-card);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            border: 1px solid var(--dark-border);
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .feed-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .feed-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            min-height: 60px;
+        }
+
+        .feed-item:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .feed-item:last-child {
+            border-bottom: none;
+        }
+
+        .feed-icon-container {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: rgba(37, 99, 235, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feed-icon-small {
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        .feed-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .feed-text {
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            line-height: 1.4;
+        }
+
+        .feed-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 15px;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--dark-card);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--dark-border);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            transform: translateY(20px);
+            transition: var(--transition);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 22px;
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-message {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: var(--transition);
+            min-width: 90px;
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .modal-btn.confirm {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .modal-btn.cancel {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .modal-btn.cancel:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 350px;
+            width: calc(100% - 30px);
+        }
+
+        .toast {
+            background-color: var(--dark-card);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: var(--transition);
+            border: 1px solid var(--dark-border);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            font-size: 18px;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .toast-message {
+            font-size: 12px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            line-height: 1.4;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .devices-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            :root {
+                --sidebar-width: 260px;
+            }
+            
+            .main-content {
+                margin-left: 260px;
+            }
+            
+            .devices-grid {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            }
+            
+            .search-container {
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --sidebar-width: 0;
+                --header-height: 60px;
+            }
+            
+            html {
+                font-size: 13px;
+            }
+            
+            .sidebar {
+                width: 280px;
+                transform: translateX(-100%);
+                box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .header {
+                padding: 0 10px;
+                height: 60px;
+            }
+            
+            .page-title {
+                font-size: 17px;
+            }
+            
+            .search-container {
+                max-width: 200px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .content {
+                padding: 12px;
+                max-height: calc(100vh - 60px);
+            }
+            
+            .devices-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .device-preview {
+                height: 160px;
+            }
+            
+            .device-controls {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .btn {
+                padding: 8px 10px;
+                font-size: 12px;
+                height: 36px;
+            }
+            
+            .section-title-main {
+                font-size: 17px;
+            }
+            
+            .modal-content {
+                max-width: 95%;
+                padding: 18px;
+            }
+            
+            .modal-btn {
+                min-width: 80px;
+                padding: 9px 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            html {
+                font-size: 12px;
+            }
+            
+            .header {
+                flex-wrap: nowrap;
+            }
+            
+            .header-controls {
+                gap: 6px;
+            }
+            
+            .search-container {
+                display: none;
+            }
+            
+            .search-container.active {
+                display: block;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                padding: 10px;
+                background-color: var(--dark-card);
+                border-bottom: 1px solid var(--dark-border);
+                z-index: 101;
+                max-width: 100%;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 26px;
+            }
+            
+            .devices-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            
+            .section-actions {
+                width: 100%;
+                justify-content: stretch;
+            }
+            
+            .btn {
+                flex: 1;
+                justify-content: center;
+                min-width: 0;
+            }
+            
+            .device-controls {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            
+            .control-btn {
+                min-height: 60px;
+                padding: 8px 3px;
+                font-size: 10px;
+            }
+            
+            .control-icon {
+                font-size: 14px;
+            }
+            
+            .modal-content {
+                padding: 15px;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+            
+            .modal-btn {
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .toast-container {
+                max-width: 100%;
+                width: calc(100% - 20px);
+                right: 10px;
+                top: 10px;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .device-controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header-controls .user-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+            
+            .notification-icon {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .device-preview {
+                height: 140px;
+            }
+            
+            .btn {
+                padding: 7px 8px;
+                font-size: 11px;
+                height: 34px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .device-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Landscape Mode */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .header {
+                height: 50px;
+                padding: 0 10px;
+            }
+            
+            .content {
+                padding: 10px;
+                max-height: calc(100vh - 50px);
+            }
+            
+            .device-preview {
+                height: 120px;
+            }
+            
+            .device-controls {
+                min-height: 90px;
+            }
+            
+            .control-btn {
+                min-height: 50px;
+            }
+            
+            .sidebar {
+                height: 100vh;
+                overflow-y: auto;
+            }
+            
+            .logo-container {
+                padding: 15px;
+            }
+            
+            .nav-link {
+                padding: 10px 15px;
+                min-height: 40px;
+            }
+        }
+
+        /* High DPI Screens */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            * {
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .sidebar, .header, .btn, .control-btn, .modal-overlay, .toast-container {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+            
+            body {
+                background-color: white;
+                color: black;
+            }
+            
+            .stat-card, .device-card, .activity-feed {
+                break-inside: avoid;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Modal Confirmation -->
+    <div class="modal-overlay" id="confirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Konfirmasi Aksi</div>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-message" id="modalMessage">Apakah Anda yakin ingin mengaktifkan fitur ini?</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="modalCancel">Batal</button>
+                <button class="modal-btn confirm" id="modalConfirm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-shield-alt logo-icon"></i>
+                    <div>
+                        <div class="logo-text">SecureVision</div>
+                        <div class="logo-subtext">PRO MONITORING</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Monitoring</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <i class="fas fa-tachometer-alt nav-icon"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="liveFeeds">
+                            <i class="fas fa-video nav-icon"></i>
+                            <span class="nav-text">Live Feeds</span>
+                            <span class="badge">5</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="audio">
+                            <i class="fas fa-microphone nav-icon"></i>
+                            <span class="nav-text">Audio</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="location">
+                            <i class="fas fa-map-marker-alt nav-icon"></i>
+                            <span class="nav-text">Location</span>
+                            <span class="badge">8</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Devices</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="smartphones">
+                            <i class="fas fa-mobile-alt nav-icon"></i>
+                            <span class="nav-text">Smartphones</span>
+                            <span class="badge">6</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="laptops">
+                            <i class="fas fa-laptop nav-icon"></i>
+                            <span class="nav-text">Laptops</span>
+                            <span class="badge">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="tablets">
+                            <i class="fas fa-tablet-alt nav-icon"></i>
+                            <span class="nav-text">Tablets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="desktops">
+                            <i class="fas fa-desktop nav-icon"></i>
+                            <span class="nav-text">Desktops</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Data</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="activity">
+                            <i class="fas fa-history nav-icon"></i>
+                            <span class="nav-text">Activity Logs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="storage">
+                            <i class="fas fa-database nav-icon"></i>
+                            <span class="nav-text">Data Storage</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="settings">
+                            <i class="fas fa-cog nav-icon"></i>
+                            <span class="nav-text">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="connection-status">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span class="status-text" id="connectionStatus">Connected • All systems active</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="page-title" id="pageTitle">Monitoring Dashboard</div>
+                </div>
+                
+                <div class="header-controls">
+                    <div class="search-container" id="searchContainer">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search devices..." id="searchInput">
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="notifications" id="notifications">
+                            <i class="fas fa-bell notification-icon"></i>
+                            <div class="notification-count">3</div>
+                        </div>
+                        
+                        <div class="user-profile" id="userProfile">
+                            <div class="user-avatar">AD</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content Wrapper -->
+            <div class="content-wrapper">
+                <!-- Content Area -->
+                <div class="content" id="contentArea">
+                    <!-- Stats Overview -->
+                    <div class="stats-grid" id="statsContainer">
+                        <div class="stat-card" data-stat="devices">
+                            <div class="stat-header">
+                                <div class="stat-title">Active Devices</div>
+                                <i class="fas fa-signal stat-icon"></i>
+                            </div>
+                            <div class="stat-value" id="activeDevicesCount">12</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> <span id="activeDevicesTrend">2 new this week</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card" data-stat="feeds">
+                            <div class="stat-header">
+                                <div class="stat-title">Live Feeds</div>
+                                <i class="fas fa-video stat-icon"></i>
+                            </div>
+                            <div class="stat-value" id="liveFeedsCount">8</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-circle"></i> <span id="liveFeedsStatus">5 streaming now</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card" data-stat="storage">
+                            <div class="stat-header">
+                                <div class="stat-title">Storage Used</div>
+                                <i class="fas fa-hdd stat-icon"></i>
+                            </div>
+                            <div class="stat-value" id="storageUsed">2.4 TB</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> <span id="storageTrend">340 GB this month</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card" data-stat="uptime">
+                            <div class="stat-header">
+                                <div class="stat-title">System Uptime</div>
+                                <i class="fas fa-server stat-icon"></i>
+                            </div>
+                            <div class="stat-value" id="systemUptime">99.8%</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-check-circle"></i> <span id="systemStatus">All systems normal</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Connected Devices -->
+                    <div class="devices-section">
+                        <div class="section-header">
+                            <div class="section-title-main">Connected Devices</div>
+                            <div class="section-actions">
+                                <button class="btn" id="addDeviceBtn">
+                                    <i class="fas fa-plus"></i> Add Device
+                                </button>
+                                <button class="btn" id="refreshDevicesBtn">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                                <button class="btn" id="scanNetworkBtn">
+                                    <i class="fas fa-wifi"></i> Scan Network
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="devices-grid" id="devicesGrid">
+                            <!-- Devices will be rendered here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Activity Log -->
+                    <div class="activity-feed">
+                        <div class="section-header">
+                            <div class="section-title-main">Recent Activity</div>
+                            <div class="section-actions">
+                                <button class="btn" id="exportLogsBtn">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                                <button class="btn" id="clearLogBtn">
+                                    <i class="fas fa-trash-alt"></i> Clear
+                                </button>
+                                <button class="btn" id="filterLogBtn">
+                                    <i class="fas fa-filter"></i> Filter
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <ul class="feed-list" id="activityLog">
+                            <!-- Activity logs will be rendered here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==================== MONITORING APP - FIXED SCROLL ISSUE ====================
+        
+        class MonitoringApp {
+            constructor() {
+                // State Management
+                this.state = {
+                    devices: [],
+                    activeFeeds: {
+                        camera: 0,
+                        audio: 0,
+                        location: 0,
+                        sms: 0,
+                        calls: 0,
+                        keylogger: 0,
+                        clipboard: 0
+                    },
+                    activityLog: [],
+                    notifications: 3,
+                    sessionStart: Date.now(),
+                    connectedServers: 3,
+                    bandwidth: 124,
+                    storageUsed: 2.4,
+                    isSidebarOpen: window.innerWidth > 768,
+                    pendingAction: null,
+                    activeConnections: {},
+                    isMobile: window.innerWidth <= 768,
+                    searchActive: false
+                };
+                
+                // DOM Elements
+                this.initElements();
+                
+                // Event Listeners
+                this.initEventListeners();
+                
+                // Initialize Data
+                this.initData();
+                
+                // Real-time Updates
+                this.startRealTimeUpdates();
+                
+                // Setup Responsive Behavior
+                this.setupResponsive();
+                
+                // Initialize Toast System
+                this.toastId = 0;
+                
+                // Handle initial render
+                this.handleResize();
+                
+                // Fix scroll issue on load
+                setTimeout(() => this.fixScrollIssue(), 100);
+            }
+            
+            initElements() {
+                // Sidebar & Navigation
+                this.sidebar = document.getElementById('sidebar');
+                this.sidebarOverlay = document.getElementById('sidebarOverlay');
+                this.menuToggle = document.getElementById('menuToggle');
+                this.mainContent = document.getElementById('mainContent');
+                
+                // Modal
+                this.confirmationModal = document.getElementById('confirmationModal');
+                this.modalTitle = document.getElementById('modalTitle');
+                this.modalMessage = document.getElementById('modalMessage');
+                this.modalClose = document.getElementById('modalClose');
+                this.modalCancel = document.getElementById('modalCancel');
+                this.modalConfirm = document.getElementById('modalConfirm');
+                
+                // Toast Container
+                this.toastContainer = document.getElementById('toastContainer');
+                
+                // Search
+                this.searchInput = document.getElementById('searchInput');
+                this.searchContainer = document.getElementById('searchContainer');
+                
+                // Notifications
+                this.notifications = document.getElementById('notifications');
+                this.notificationCount = document.querySelector('.notification-count');
+                
+                // Buttons
+                this.addDeviceBtn = document.getElementById('addDeviceBtn');
+                this.refreshDevicesBtn = document.getElementById('refreshDevicesBtn');
+                this.scanNetworkBtn = document.getElementById('scanNetworkBtn');
+                this.exportLogsBtn = document.getElementById('exportLogsBtn');
+                this.clearLogBtn = document.getElementById('clearLogBtn');
+                this.filterLogBtn = document.getElementById('filterLogBtn');
+                
+                // Content Containers
+                this.devicesGrid = document.getElementById('devicesGrid');
+                this.activityLog = document.getElementById('activityLog');
+                this.contentArea = document.getElementById('contentArea');
+                
+                // Stats Elements
+                this.activeDevicesCount = document.getElementById('activeDevicesCount');
+                this.liveFeedsCount = document.getElementById('liveFeedsCount');
+                this.liveFeedsStatus = document.getElementById('liveFeedsStatus');
+                
+                // Connection Status
+                this.connectionStatus = document.getElementById('connectionStatus');
+            }
+            
+            fixScrollIssue() {
+                // Force recalculation of scroll height
+                if (this.contentArea) {
+                    this.contentArea.style.overflow = 'auto';
+                    this.contentArea.style.height = 'auto';
+                    
+                    // Trigger reflow
+                    void this.contentArea.offsetHeight;
+                    
+                    // Set proper height
+                    const headerHeight = document.querySelector('.header').offsetHeight;
+                    const windowHeight = window.innerHeight;
+                    this.contentArea.style.maxHeight = `calc(100vh - ${headerHeight}px)`;
+                    this.contentArea.style.overflowY = 'auto';
+                }
+                
+                // Fix sidebar scroll
+                if (this.sidebar) {
+                    this.sidebar.style.overflowY = 'auto';
+                }
+            }
+            
+            initEventListeners() {
+                // Sidebar Toggle
+                this.menuToggle.addEventListener('click', () => this.toggleSidebar());
+                this.sidebarOverlay.addEventListener('click', () => this.closeSidebar());
+                
+                // Navigation
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.switchPage(link.dataset.page);
+                        this.closeSidebar();
+                    });
+                });
+                
+                // Modal
+                this.modalClose.addEventListener('click', () => this.closeModal());
+                this.modalCancel.addEventListener('click', () => this.closeModal());
+                this.modalConfirm.addEventListener('click', () => this.confirmModalAction());
+                
+                // Search
+                this.searchInput.addEventListener('input', (e) => this.filterDevices(e.target.value));
+                this.searchInput.addEventListener('focus', () => {
+                    if (this.state.isMobile) {
+                        this.searchContainer.classList.add('active');
+                    }
+                });
+                
+                // Close search on mobile when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (this.state.isMobile && this.searchContainer.classList.contains('active') && 
+                        !this.searchContainer.contains(e.target) && 
+                        e.target !== this.searchInput) {
+                        this.searchContainer.classList.remove('active');
+                    }
+                });
+                
+                // Notifications
+                this.notifications.addEventListener('click', () => this.clearNotifications());
+                
+                // User Profile
+                document.getElementById('userProfile').addEventListener('click', () => this.showUserMenu());
+                
+                // Action Buttons
+                this.addDeviceBtn.addEventListener('click', () => this.addNewDevice());
+                this.refreshDevicesBtn.addEventListener('click', () => this.refreshAllDevices());
+                this.scanNetworkBtn.addEventListener('click', () => this.scanNetwork());
+                this.exportLogsBtn.addEventListener('click', () => this.exportActivityLogs());
+                this.clearLogBtn.addEventListener('click', () => this.clearActivityLog());
+                this.filterLogBtn.addEventListener('click', () => this.filterActivityLog());
+                
+                // Stats Cards
+                document.querySelectorAll('.stat-card').forEach(card => {
+                    card.addEventListener('click', (e) => this.handleStatCardClick(e, card.dataset.stat));
+                });
+                
+                // Window Resize
+                window.addEventListener('resize', () => {
+                    this.handleResize();
+                    setTimeout(() => this.fixScrollIssue(), 100);
+                });
+                
+                // Touch Events for Mobile
+                this.setupTouchGestures();
+                
+                // Escape key to close sidebar/modal
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        if (this.sidebar.classList.contains('active')) {
+                            this.closeSidebar();
+                        }
+                        if (this.confirmationModal.classList.contains('active')) {
+                            this.closeModal();
+                        }
+                        if (this.state.isMobile && this.searchContainer.classList.contains('active')) {
+                            this.searchContainer.classList.remove('active');
+                        }
+                    }
+                });
+                
+                // Prevent default scroll behavior
+                document.addEventListener('touchmove', (e) => {
+                    // Allow scroll on content area
+                    if (e.target.closest('.content') || e.target.closest('.sidebar')) {
+                        return;
+                    }
+                    // Prevent scroll on body when modal is open
+                    if (this.confirmationModal.classList.contains('active')) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+            }
+            
+            initData() {
+                // Initialize Devices with Detailed State
+                this.state.devices = [
+                    {
+                        id: 'device-1',
+                        name: 'Galaxy S23 Ultra',
+                        type: 'smartphone',
+                        user: 'John Doe',
+                        os: 'Android 13',
+                        battery: 78,
+                        status: 'active',
+                        ip: '192.168.1.101',
+                        lastSeen: 'Just now',
+                        features: {
+                            camera: { front: true, rear: true, status: 'inactive', quality: '1080p' },
+                            audio: { status: 'inactive', sensitivity: 'high' },
+                            location: { status: 'inactive', accuracy: 'high' },
+                            sms: { status: 'inactive', count: 0 },
+                            calls: { status: 'inactive', count: 0 }
+                        },
+                        connection: { signal: 'strong', latency: 45 }
+                    },
+                    {
+                        id: 'device-2',
+                        name: 'MacBook Pro 14"',
+                        type: 'laptop',
+                        user: 'Sarah Smith',
+                        os: 'macOS Ventura',
+                        battery: 92,
+                        status: 'active',
+                        ip: '192.168.1.102',
+                        lastSeen: '2 minutes ago',
+                        features: {
+                            camera: { status: 'inactive', quality: '720p' },
+                            audio: { status: 'inactive', sensitivity: 'medium' },
+                            location: { status: 'inactive', accuracy: 'medium' },
+                            keylogger: { status: 'inactive', keystrokes: 0 },
+                            clipboard: { status: 'inactive', lastCapture: null }
+                        },
+                        connection: { signal: 'excellent', latency: 28 }
+                    },
+                    {
+                        id: 'device-3',
+                        name: 'iPad Pro 12.9"',
+                        type: 'tablet',
+                        user: 'Michael Brown',
+                        os: 'iPadOS 16',
+                        battery: 64,
+                        status: 'idle',
+                        ip: '192.168.1.103',
+                        lastSeen: '2 hours ago',
+                        features: {
+                            camera: { front: true, rear: true, status: 'inactive', quality: '1080p' },
+                            audio: { status: 'inactive', sensitivity: 'high' },
+                            location: { status: 'inactive', accuracy: 'high' },
+                            sms: { status: 'inactive', count: 0 },
+                            calls: { status: 'inactive', count: 0 }
+                        },
+                        connection: { signal: 'weak', latency: 120 }
+                    }
+                ];
+                
+                // Initialize Activity Log
+                this.state.activityLog = [
+                    {
+                        id: 1,
+                        type: 'camera',
+                        device: 'Galaxy S23 Ultra',
+                        action: 'activated',
+                        details: 'Front camera • 1080p @ 30fps',
+                        timestamp: Date.now() - 300000,
+                        icon: 'fa-video',
+                        color: '#3b82f6'
+                    },
+                    {
+                        id: 2,
+                        type: 'location',
+                        device: 'iPhone 14 Pro',
+                        action: 'updated',
+                        details: 'Downtown area • Accuracy: 12m',
+                        timestamp: Date.now() - 900000,
+                        icon: 'fa-map-marker-alt',
+                        color: '#10b981'
+                    },
+                    {
+                        id: 3,
+                        type: 'audio',
+                        device: 'MacBook Pro 14"',
+                        action: 'recording started',
+                        details: 'Duration: 2.4 hours • Ambient audio',
+                        timestamp: Date.now() - 2700000,
+                        icon: 'fa-microphone',
+                        color: '#f59e0b'
+                    },
+                    {
+                        id: 4,
+                        type: 'sms',
+                        device: 'Pixel 7',
+                        action: 'captured',
+                        details: '12 messages • 3 contacts',
+                        timestamp: Date.now() - 7200000,
+                        icon: 'fa-sms',
+                        color: '#8b5cf6'
+                    },
+                    {
+                        id: 5,
+                        type: 'keylogger',
+                        device: 'Windows Desktop',
+                        action: 'logged',
+                        details: '1,243 keystrokes • 4 applications',
+                        timestamp: Date.now() - 10800000,
+                        icon: 'fa-keyboard',
+                        color: '#ef4444'
+                    }
+                ];
+                
+                // Render Initial Data
+                this.renderDevices();
+                this.renderActivityLog();
+                this.updateStats();
+            }
+            
+            // ==================== RESPONSIVE FUNCTIONS ====================
+            
+            handleResize() {
+                const wasMobile = this.state.isMobile;
+                this.state.isMobile = window.innerWidth <= 768;
+                
+                // Adjust sidebar state
+                if (this.state.isMobile) {
+                    // Mobile: close sidebar
+                    this.sidebar.classList.remove('active');
+                    this.sidebarOverlay.classList.remove('active');
+                    this.mainContent.classList.add('full-width');
+                    this.state.isSidebarOpen = false;
+                    
+                    // Close search if open
+                    if (this.searchContainer.classList.contains('active')) {
+                        this.searchContainer.classList.remove('active');
+                    }
+                } else {
+                    // Desktop: open sidebar if it was previously open
+                    this.sidebar.classList.remove('closed');
+                    this.sidebarOverlay.classList.remove('active');
+                    this.mainContent.classList.remove('full-width');
+                    if (wasMobile && this.state.isSidebarOpen) {
+                        this.sidebar.classList.add('active');
+                    }
+                    this.state.isSidebarOpen = true;
+                }
+                
+                // Adjust font sizes for very small screens
+                if (window.innerWidth <= 320) {
+                    document.documentElement.style.fontSize = '11px';
+                } else if (window.innerWidth <= 576) {
+                    document.documentElement.style.fontSize = '12px';
+                } else if (window.innerWidth <= 768) {
+                    document.documentElement.style.fontSize = '13px';
+                } else {
+                    document.documentElement.style.fontSize = '14px';
+                }
+                
+                // Update device controls grid for very small screens
+                this.adjustDeviceControls();
+            }
+            
+            adjustDeviceControls() {
+                const deviceControls = document.querySelectorAll('.device-controls');
+                deviceControls.forEach(controls => {
+                    if (window.innerWidth <= 320) {
+                        controls.style.gridTemplateColumns = '1fr';
+                    } else if (window.innerWidth <= 375) {
+                        controls.style.gridTemplateColumns = 'repeat(2, 1fr)';
+                    } else {
+                        controls.style.gridTemplateColumns = 'repeat(3, 1fr)';
+                    }
+                });
+            }
+            
+            setupResponsive() {
+                this.handleResize();
+                
+                // Prevent zoom on double-tap
+                let lastTouchEnd = 0;
+                document.addEventListener('touchend', (e) => {
+                    const now = Date.now();
+                    if (now - lastTouchEnd <= 300) {
+                        e.preventDefault();
+                    }
+                    lastTouchEnd = now;
+                }, false);
+            }
+            
+            setupTouchGestures() {
+                let startX = 0;
+                let startY = 0;
+                let endX = 0;
+                let endY = 0;
+                const minSwipeDistance = 50;
+                
+                document.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+                
+                document.addEventListener('touchend', (e) => {
+                    endX = e.changedTouches[0].clientX;
+                    endY = e.changedTouches[0].clientY;
+                    this.handleSwipe(startX, startY, endX, endY);
+                }, { passive: true });
+            }
+            
+            handleSwipe(startX, startY, endX, endY) {
+                if (!this.state.isMobile) return;
+                
+                const deltaX = endX - startX;
+                const deltaY = endY - startY;
+                
+                // Only horizontal swipes with minimal vertical movement
+                if (Math.abs(deltaY) > Math.abs(deltaX) || Math.abs(deltaY) > 30) return;
+                
+                const minSwipeDistance = 50;
+                
+                // Swipe right to open sidebar (from left edge)
+                if (deltaX > minSwipeDistance && startX <= 30) {
+                    this.openSidebar();
+                }
+                
+                // Swipe left to close sidebar (from anywhere)
+                if (deltaX < -minSwipeDistance && this.state.isSidebarOpen) {
+                    this.closeSidebar();
+                }
+            }
+            
+            toggleSidebar() {
+                if (this.state.isSidebarOpen) {
+                    this.closeSidebar();
+                } else {
+                    this.openSidebar();
+                }
+            }
+            
+            openSidebar() {
+                this.sidebar.classList.add('active');
+                this.sidebarOverlay.classList.add('active');
+                this.state.isSidebarOpen = true;
+                document.body.style.overflow = 'hidden';
+                
+                // Add animation class
+                this.sidebar.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+            }
+            
+            closeSidebar() {
+                this.sidebar.classList.remove('active');
+                this.sidebarOverlay.classList.remove('active');
+                this.state.isSidebarOpen = false;
+                document.body.style.overflow = '';
+                
+                // On mobile, also add closed class for animation
+                if (this.state.isMobile) {
+                    this.sidebar.classList.add('closed');
+                }
+            }
+            
+            // ==================== DEVICE MANAGEMENT ====================
+            
+            renderDevices() {
+                this.devicesGrid.innerHTML = '';
+                
+                this.state.devices.forEach(device => {
+                    const deviceCard = this.createDeviceCard(device);
+                    this.devicesGrid.appendChild(deviceCard);
+                });
+                
+                // Adjust controls after render
+                setTimeout(() => this.adjustDeviceControls(), 10);
+            }
+            
+            createDeviceCard(device) {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+                card.id = `device-${device.id}`;
+                
+                // Determine icon based on device type
+                let icon = 'fa-mobile-alt';
+                if (device.type === 'laptop') icon = 'fa-laptop';
+                if (device.type === 'tablet') icon = 'fa-tablet-alt';
+                if (device.type === 'desktop') icon = 'fa-desktop';
+                
+                // Status class
+                const statusClass = device.status === 'active' ? '' : 
+                                  device.status === 'idle' ? 'idle' : 'offline';
+                
+                // Create controls based on device type
+                let controlsHTML = '';
+                if (device.type === 'smartphone' || device.type === 'tablet') {
+                    controlsHTML = this.createMobileControls(device);
+                } else if (device.type === 'laptop' || device.type === 'desktop') {
+                    controlsHTML = this.createComputerControls(device);
+                }
+                
+                // Create preview placeholder
+                let placeholderIcon = 'fa-camera';
+                let placeholderText = 'Front camera • Ready';
+                if (device.status === 'idle') {
+                    placeholderIcon = 'fa-moon';
+                    placeholderText = `Device idle • Last seen ${device.lastSeen}`;
+                } else if (device.status === 'offline') {
+                    placeholderIcon = 'fa-wifi-slash';
+                    placeholderText = `Device offline • Last seen ${device.lastSeen}`;
+                }
+                
+                card.innerHTML = `
+                    <div class="device-header">
+                        <div class="device-info">
+                            <i class="fas ${icon} device-icon"></i>
+                            <div class="device-details">
+                                <div class="device-name" title="${device.name}">${device.name}</div>
+                                <div class="device-model" title="${device.user} • ${device.os} • ${device.battery}% battery">${device.user} • ${device.os} • ${device.battery}% battery</div>
+                            </div>
+                        </div>
+                        <div class="device-status ${statusClass}">${device.status.toUpperCase()}</div>
+                    </div>
+                    <div class="device-preview">
+                        <div class="feed-placeholder" id="${device.id}-placeholder">
+                            <i class="fas ${placeholderIcon} feed-icon"></i>
+                            <div>${placeholderText}</div>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1598327105666-5b89351aff97?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                             class="live-feed" id="${device.id}-feed" alt="Camera Feed" loading="lazy">
+                        <div class="connecting-overlay" id="${device.id}-connecting">
+                            <div class="spinner"></div>
+                            <div class="connecting-text">Establishing secure connection...</div>
+                        </div>
+                    </div>
+                    <div class="device-controls">
+                        ${controlsHTML}
+                    </div>
+                `;
+                
+                // Add event listeners to control buttons
+                setTimeout(() => {
+                    this.attachDeviceControlListeners(device);
+                }, 10);
+                
+                return card;
+            }
+            
+            createMobileControls(device) {
+                return `
+                    <button class="control-btn" data-device="${device.id}" data-action="camera" data-status="${device.features.camera.status}">
+                        <i class="fas fa-video control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Camera</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="audio" data-status="${device.features.audio.status}">
+                        <i class="fas fa-microphone control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Audio</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="location" data-status="${device.features.location.status}">
+                        <i class="fas fa-map-marker-alt control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Location</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="sms" data-status="${device.features.sms.status}">
+                        <i class="fas fa-sms control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>SMS</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="calls" data-status="${device.features.calls.status}">
+                        <i class="fas fa-phone control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Calls</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="history">
+                        <i class="fas fa-history control-icon"></i>
+                        <span>History</span>
+                    </button>
+                `;
+            }
+            
+            createComputerControls(device) {
+                return `
+                    <button class="control-btn" data-device="${device.id}" data-action="camera" data-status="${device.features.camera.status}">
+                        <i class="fas fa-video control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Camera</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="audio" data-status="${device.features.audio.status}">
+                        <i class="fas fa-microphone control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Audio</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="location" data-status="${device.features.location.status}">
+                        <i class="fas fa-map-marker-alt control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Location</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="keylogger" data-status="${device.features.keylogger.status}">
+                        <i class="fas fa-keyboard control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Keylogger</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="clipboard" data-status="${device.features.clipboard.status}">
+                        <i class="fas fa-clipboard control-icon"></i>
+                        <i class="fas fa-spinner control-icon"></i>
+                        <span>Clipboard</span>
+                    </button>
+                    <button class="control-btn" data-device="${device.id}" data-action="history">
+                        <i class="fas fa-history control-icon"></i>
+                        <span>History</span>
+                    </button>
+                `;
+            }
+            
+            attachDeviceControlListeners(device) {
+                const controls = document.querySelectorAll(`[data-device="${device.id}"]`);
+                
+                controls.forEach(control => {
+                    const action = control.dataset.action;
+                    const currentStatus = control.dataset.status;
+                    
+                    // Set initial state
+                    if (currentStatus === 'active') {
+                        control.classList.add('active');
+                    }
+                    
+                    if (device.status !== 'active' && action !== 'history') {
+                        control.disabled = true;
+                        control.style.opacity = '0.6';
+                        control.style.cursor = 'not-allowed';
+                    }
+                    
+                    // Add click listener
+                    control.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        
+                        if (control.disabled || control.classList.contains('loading')) return;
+                        
+                        // Handle touch devices
+                        if ('ontouchstart' in window) {
+                            control.style.transform = 'scale(0.95)';
+                            setTimeout(() => {
+                                control.style.transform = '';
+                            }, 150);
+                        }
+                        
+                        switch (action) {
+                            case 'camera':
+                                this.toggleCamera(device, control);
+                                break;
+                            case 'audio':
+                                this.toggleAudio(device, control);
+                                break;
+                            case 'location':
+                                this.toggleLocation(device, control);
+                                break;
+                            case 'sms':
+                                this.toggleSMS(device, control);
+                                break;
+                            case 'calls':
+                                this.toggleCalls(device, control);
+                                break;
+                            case 'keylogger':
+                                this.toggleKeylogger(device, control);
+                                break;
+                            case 'clipboard':
+                                this.toggleClipboard(device, control);
+                                break;
+                            case 'history':
+                                this.showDeviceHistory(device);
+                                break;
+                        }
+                    });
+                });
+            }
+            
+            // ==================== DEVICE CONTROL FUNCTIONS ====================
+            
+            toggleCamera(device, button) {
+                const isActive = button.classList.contains('active');
+                const deviceElement = document.getElementById(`device-${device.id}`);
+                const feed = document.getElementById(`${device.id}-feed`);
+                const placeholder = document.getElementById(`${device.id}-placeholder`);
+                const connectingOverlay = document.getElementById(`${device.id}-connecting`);
+                
+                if (isActive) {
+                    // Deactivate camera
+                    this.showConfirmation(
+                        'Deactivate Camera',
+                        `Deactivate camera feed for ${device.name}?`,
+                        () => {
+                            button.classList.add('loading');
+                            
+                            // Simulate deactivation process
+                            setTimeout(() => {
+                                // Remove active state
+                                button.classList.remove('active', 'loading');
+                                device.features.camera.status = 'inactive';
+                                
+                                // Update feed display
+                                feed.classList.remove('active');
+                                placeholder.style.display = 'flex';
+                                
+                                // Remove recording indicator if exists
+                                const indicator = deviceElement.querySelector('.recording-indicator');
+                                if (indicator) indicator.remove();
+                                
+                                // Update stats
+                                this.state.activeFeeds.camera--;
+                                this.updateStats();
+                                
+                                // Log activity
+                                this.logActivity(
+                                    'camera',
+                                    device.name,
+                                    'deactivated',
+                                    'Camera feed terminated'
+                                );
+                                
+                                // Show toast
+                                this.showToast('Camera Deactivated', `Camera feed for ${device.name} has been stopped`, 'info');
+                            }, 1000);
+                        }
+                    );
+                } else {
+                    // Activate camera
+                    this.showConfirmation(
+                        'Activate Camera',
+                        `Activate camera feed for ${device.name}?`,
+                        () => {
+                            connectingOverlay.classList.add('active');
+                            button.classList.add('loading');
+                            
+                            // Simulate connection process
+                            setTimeout(() => {
+                                connectingOverlay.classList.remove('active');
+                                button.classList.remove('loading');
+                                button.classList.add('active');
+                                
+                                // Update device state
+                                device.features.camera.status = 'active';
+                                
+                                // Show camera feed
+                                placeholder.style.display = 'none';
+                                feed.classList.add('active');
+                                
+                                // Add recording indicator
+                                const indicator = document.createElement('div');
+                                indicator.className = 'recording-indicator';
+                                indicator.innerHTML = `
+                                    <div class="recording-dot"></div>
+                                    <span>REC</span>
+                                `;
+                                deviceElement.querySelector('.device-preview').appendChild(indicator);
+                                
+                                // Update stats
+                                this.state.activeFeeds.camera++;
+                                this.updateStats();
+                                
+                                // Log activity
+                                this.logActivity(
+                                    'camera',
+                                    device.name,
+                                    'activated',
+                                    `Front camera • ${device.features.camera.quality} @ 30fps`
+                                );
+                                
+                                // Show toast
+                                this.showToast('Camera Activated', `Live feed from ${device.name} is now streaming`, 'success');
+                                
+                                // Start simulated feed issues
+                                this.simulateCameraIssues(feed);
+                            }, 2000);
+                        }
+                    );
+                }
+            }
+            
+            simulateCameraIssues(feed) {
+                // Simulate occasional video issues
+                const issues = [
+                    () => feed.style.filter = 'brightness(1.2)',
+                    () => feed.style.opacity = '0.7',
+                    () => feed.style.transform = 'scale(1.02)'
+                ];
+                
+                const interval = setInterval(() => {
+                    if (!feed.classList.contains('active')) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    
+                    if (Math.random() < 0.1) { // 10% chance of issue
+                        const issue = issues[Math.floor(Math.random() * issues.length)];
+                        issue();
+                        
+                        setTimeout(() => {
+                            feed.style.filter = '';
+                            feed.style.opacity = '';
+                            feed.style.transform = '';
+                        }, 200);
+                    }
+                }, 5000);
+            }
+            
+            toggleAudio(device, button) {
+                const isActive = button.classList.contains('active');
+                
+                if (isActive) {
+                    // Stop audio recording
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('active', 'loading');
+                        device.features.audio.status = 'inactive';
+                        
+                        this.state.activeFeeds.audio--;
+                        this.updateStats();
+                        
+                        this.logActivity(
+                            'audio',
+                            device.name,
+                            'stopped',
+                            'Audio recording terminated'
+                        );
+                        
+                        this.showToast('Audio Stopped', `Audio recording for ${device.name} has been stopped`, 'info');
+                    }, 800);
+                } else {
+                    // Start audio recording
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('loading');
+                        button.classList.add('active');
+                        device.features.audio.status = 'active';
+                        
+                        this.state.activeFeeds.audio++;
+                        this.updateStats();
+                        
+                        // Generate random recording duration
+                        const duration = (Math.random() * 5 + 1).toFixed(1);
+                        
+                        this.logActivity(
+                            'audio',
+                            device.name,
+                            'recording started',
+                            `Duration: ${duration} hours • Sensitivity: ${device.features.audio.sensitivity}`
+                        );
+                        
+                        this.showToast('Audio Recording Started', `Recording audio from ${device.name}`, 'success');
+                    }, 1200);
+                }
+            }
+            
+            toggleLocation(device, button) {
+                const isActive = button.classList.contains('active');
+                
+                if (isActive) {
+                    // Stop location tracking
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('active', 'loading');
+                        device.features.location.status = 'inactive';
+                        
+                        this.state.activeFeeds.location--;
+                        this.updateStats();
+                        
+                        this.logActivity(
+                            'location',
+                            device.name,
+                            'tracking stopped',
+                            'Location updates terminated'
+                        );
+                    }, 800);
+                } else {
+                    // Start location tracking
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('loading');
+                        button.classList.add('active');
+                        device.features.location.status = 'active';
+                        
+                        this.state.activeFeeds.location++;
+                        this.updateStats();
+                        
+                        // Generate random location data
+                        const locations = [
+                            'Downtown area',
+                            'Financial district',
+                            'Residential zone',
+                            'Shopping mall',
+                            'Office building',
+                            'Park area'
+                        ];
+                        const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+                        const accuracy = (Math.random() * 20 + 5).toFixed(1);
+                        
+                        this.logActivity(
+                            'location',
+                            device.name,
+                            'tracking started',
+                            `${randomLocation} • Accuracy: ${accuracy}m`
+                        );
+                        
+                        this.showToast('Location Tracking Started', `Tracking ${device.name} location`, 'success');
+                        
+                        // Simulate location updates
+                        this.simulateLocationUpdates(device, button);
+                    }, 1200);
+                }
+            }
+            
+            simulateLocationUpdates(device, button) {
+                if (!button.classList.contains('active')) return;
+                
+                const interval = setInterval(() => {
+                    if (!button.classList.contains('active')) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    
+                    // Occasionally update location
+                    if (Math.random() < 0.3) {
+                        const movements = [
+                            'Moving north at 5 km/h',
+                            'Stationary for 15 minutes',
+                            'Moving east at 3 km/h',
+                            'Entered building',
+                            'Exited vehicle'
+                        ];
+                        const movement = movements[Math.floor(Math.random() * movements.length)];
+                        
+                        this.logActivity(
+                            'location',
+                            device.name,
+                            'location updated',
+                            movement
+                        );
+                    }
+                }, 30000); // Every 30 seconds
+            }
+            
+            toggleSMS(device, button) {
+                const isActive = button.classList.contains('active');
+                
+                if (isActive) {
+                    // Stop SMS monitoring
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('active', 'loading');
+                        device.features.sms.status = 'inactive';
+                        
+                        this.state.activeFeeds.sms--;
+                        this.updateStats();
+                        
+                        this.logActivity(
+                            'sms',
+                            device.name,
+                            'monitoring stopped',
+                            'SMS capture terminated'
+                        );
+                    }, 800);
+                } else {
+                    // Start SMS monitoring
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('loading');
+                        button.classList.add('active');
+                        device.features.sms.status = 'active';
+                        
+                        this.state.activeFeeds.sms++;
+                        this.updateStats();
+                        
+                        // Generate random SMS count
+                        const messageCount = Math.floor(Math.random() * 5) + 1;
+                        device.features.sms.count += messageCount;
+                        
+                        const contacts = ['John', 'Sarah', 'Mike', 'Lisa', 'Admin'];
+                        const randomContacts = [...new Set(
+                            Array.from({length: Math.min(messageCount, 3)}, () => 
+                                contacts[Math.floor(Math.random() * contacts.length)]
+                            )
+                        )].join(', ');
+                        
+                        this.logActivity(
+                            'sms',
+                            device.name,
+                            'messages captured',
+                            `${messageCount} messages • Contacts: ${randomContacts}`
+                        );
+                        
+                        this.showToast('SMS Monitoring Active', `Capturing SMS from ${device.name}`, 'success');
+                        
+                        // Simulate incoming SMS
+                        this.simulateSMSMessages(device);
+                    }, 1200);
+                }
+            }
+            
+            simulateSMSMessages(device) {
+                if (device.features.sms.status !== 'active') return;
+                
+                const interval = setInterval(() => {
+                    if (device.features.sms.status !== 'active') {
+                        clearInterval(interval);
+                        return;
+                    }
+                    
+                    // Random chance of receiving SMS
+                    if (Math.random() < 0.2) {
+                        device.features.sms.count++;
+                        
+                        const senders = ['Mom', 'Work', 'Bank', 'Friend', 'Service'];
+                        const sender = senders[Math.floor(Math.random() * senders.length)];
+                        
+                        this.logActivity(
+                            'sms',
+                            device.name,
+                            'new message',
+                            `From: ${sender} • Preview: "Meeting at 3 PM..."`
+                        );
+                        
+                        // Add notification
+                        this.addNotification();
+                    }
+                }, 60000); // Check every minute
+            }
+            
+            toggleCalls(device, button) {
+                const isActive = button.classList.contains('active');
+                
+                if (isActive) {
+                    // Stop call monitoring
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('active', 'loading');
+                        device.features.calls.status = 'inactive';
+                        
+                        this.state.activeFeeds.calls--;
+                        this.updateStats();
+                        
+                        this.logActivity(
+                            'calls',
+                            device.name,
+                            'monitoring stopped',
+                            'Call logging terminated'
+                        );
+                    }, 800);
+                } else {
+                    // Start call monitoring
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('loading');
+                        button.classList.add('active');
+                        device.features.calls.status = 'active';
+                        
+                        this.state.activeFeeds.calls++;
+                        this.updateStats();
+                        
+                        // Generate random call data
+                        const callCount = Math.floor(Math.random() * 3) + 1;
+                        device.features.calls.count += callCount;
+                        
+                        const callTypes = ['Incoming', 'Outgoing', 'Missed'];
+                        const durations = ['45s', '2m 15s', '5m 30s', '12m'];
+                        
+                        this.logActivity(
+                            'calls',
+                            device.name,
+                            'calls logged',
+                            `${callCount} calls • Types: ${callTypes.slice(0, callCount).join(', ')}`
+                        );
+                        
+                        this.showToast('Call Monitoring Active', `Logging calls from ${device.name}`, 'success');
+                    }, 1200);
+                }
+            }
+            
+            toggleKeylogger(device, button) {
+                const isActive = button.classList.contains('active');
+                
+                if (isActive) {
+                    // Stop keylogger
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('active', 'loading');
+                        device.features.keylogger.status = 'inactive';
+                        
+                        this.state.activeFeeds.keylogger--;
+                        
+                        this.logActivity(
+                            'keylogger',
+                            device.name,
+                            'deactivated',
+                            'Keystroke logging terminated'
+                        );
+                    }, 800);
+                } else {
+                    // Start keylogger
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('loading');
+                        button.classList.add('active');
+                        device.features.keylogger.status = 'active';
+                        
+                        this.state.activeFeeds.keylogger++;
+                        
+                        // Generate random keystroke count
+                        const keystrokes = Math.floor(Math.random() * 500) + 100;
+                        device.features.keylogger.keystrokes = keystrokes;
+                        
+                        const applications = ['Chrome', 'Word', 'Outlook', 'Slack', 'Terminal'];
+                        const randomApps = [...new Set(
+                            Array.from({length: Math.floor(Math.random() * 3) + 1}, () => 
+                                applications[Math.floor(Math.random() * applications.length)]
+                            )
+                        )].join(', ');
+                        
+                        this.logActivity(
+                            'keylogger',
+                            device.name,
+                            'activated',
+                            `${keystrokes} keystrokes • Apps: ${randomApps}`
+                        );
+                        
+                        this.showToast('Keylogger Active', `Logging keystrokes from ${device.name}`, 'warning');
+                        
+                        // Simulate keystrokes
+                        this.simulateKeystrokes(device);
+                    }, 1200);
+                }
+            }
+            
+            simulateKeystrokes(device) {
+                if (device.features.keylogger.status !== 'active') return;
+                
+                const interval = setInterval(() => {
+                    if (device.features.keylogger.status !== 'active') {
+                        clearInterval(interval);
+                        return;
+                    }
+                    
+                    // Random keystrokes
+                    const newKeystrokes = Math.floor(Math.random() * 50) + 10;
+                    device.features.keylogger.keystrokes += newKeystrokes;
+                    
+                    // Occasionally log significant activity
+                    if (Math.random() < 0.1) {
+                        const activities = [
+                            'Email composition detected',
+                            'Password entered in login form',
+                            'Credit card information typed',
+                            'Confidential document edited',
+                            'Search query entered'
+                        ];
+                        const activity = activities[Math.floor(Math.random() * activities.length)];
+                        
+                        this.logActivity(
+                            'keylogger',
+                            device.name,
+                            'activity detected',
+                            activity
+                        );
+                    }
+                }, 30000); // Every 30 seconds
+            }
+            
+            toggleClipboard(device, button) {
+                const isActive = button.classList.contains('active');
+                
+                if (isActive) {
+                    // Stop clipboard monitoring
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('active', 'loading');
+                        device.features.clipboard.status = 'inactive';
+                        
+                        this.state.activeFeeds.clipboard--;
+                        
+                        this.logActivity(
+                            'clipboard',
+                            device.name,
+                            'monitoring stopped',
+                            'Clipboard capture terminated'
+                        );
+                    }, 800);
+                } else {
+                    // Start clipboard monitoring
+                    button.classList.add('loading');
+                    
+                    setTimeout(() => {
+                        button.classList.remove('loading');
+                        button.classList.add('active');
+                        device.features.clipboard.status = 'active';
+                        
+                        this.state.activeFeeds.clipboard++;
+                        
+                        const clipboardItems = [
+                            'Text snippet: "Meeting tomorrow at 10 AM"',
+                            'URL: https://secure.company.com/internal',
+                            'Email address: admin@company.com',
+                            'Password: ********',
+                            'Credit card number: **** **** **** 1234',
+                            'Document text: "Confidential - Internal Use Only"'
+                        ];
+                        const randomItem = clipboardItems[Math.floor(Math.random() * clipboardItems.length)];
+                        device.features.clipboard.lastCapture = new Date().toISOString();
+                        
+                        this.logActivity(
+                            'clipboard',
+                            device.name,
+                            'captured',
+                            randomItem
+                        );
+                        
+                        this.showToast('Clipboard Monitoring Active', `Capturing clipboard data from ${device.name}`, 'warning');
+                        
+                        // Simulate clipboard captures
+                        this.simulateClipboardCaptures(device);
+                    }, 1200);
+                }
+            }
+            
+            simulateClipboardCaptures(device) {
+                if (device.features.clipboard.status !== 'active') return;
+                
+                const interval = setInterval(() => {
+                    if (device.features.clipboard.status !== 'active') {
+                        clearInterval(interval);
+                        return;
+                    }
+                    
+                    // Random chance of clipboard capture
+                    if (Math.random() < 0.15) {
+                        const items = [
+                            'Copied text fragment',
+                            'Image data captured',
+                            'File path copied',
+                            'Code snippet captured',
+                            'Configuration data copied'
+                        ];
+                        const item = items[Math.floor(Math.random() * items.length)];
+                        device.features.clipboard.lastCapture = new Date().toISOString();
+                        
+                        this.logActivity(
+                            'clipboard',
+                            device.name,
+                            'new capture',
+                            item
+                        );
+                    }
+                }, 45000); // Every 45 seconds
+            }
+            
+            showDeviceHistory(device) {
+                // Calculate statistics
+                const totalActivities = this.state.activityLog.filter(
+                    log => log.device === device.name
+                ).length;
+                
+                const cameraActivations = this.state.activityLog.filter(
+                    log => log.device === device.name && log.type === 'camera'
+                ).length;
+                
+                const recentActivities = this.state.activityLog
+                    .filter(log => log.device === device.name)
+                    .slice(0, 5)
+                    .map(log => `• ${log.action}: ${log.details}`)
+                    .join('<br>');
+                
+                this.showConfirmation(
+                    'Device History',
+                    `<strong>${device.name}</strong><br>
+                    <strong>User:</strong> ${device.user}<br>
+                    <strong>Status:</strong> ${device.status}<br>
+                    <strong>IP Address:</strong> ${device.ip}<br>
+                    <strong>Last Seen:</strong> ${device.lastSeen}<br><br>
+                    <strong>Statistics:</strong><br>
+                    • Total Activities: ${totalActivities}<br>
+                    • Camera Activations: ${cameraActivations}<br>
+                    • Battery Level: ${device.battery}%<br><br>
+                    <strong>Recent Activities:</strong><br>
+                    ${recentActivities || 'No recent activities'}`,
+                    () => this.closeModal(),
+                    false
+                );
+            }
+            
+            // ==================== ACTION BUTTONS ====================
+            
+            addNewDevice() {
+                this.showConfirmation(
+                    'Add New Device',
+                    'Initiate device pairing process?<br><br>This will scan for new devices and attempt to establish a secure connection.',
+                    () => {
+                        // Show loading state
+                        const originalHTML = this.addDeviceBtn.innerHTML;
+                        this.addDeviceBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Pairing...';
+                        this.addDeviceBtn.disabled = true;
+                        
+                        // Simulate pairing process
+                        setTimeout(() => {
+                            this.addDeviceBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Installing agent...';
+                            
+                            setTimeout(() => {
+                                this.addDeviceBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Configuring...';
+                                
+                                setTimeout(() => {
+                                    // Create new device
+                                    const newDevice = {
+                                        id: `device-${Date.now()}`,
+                                        name: ['iPhone 14', 'Pixel 7', 'Surface Pro', 'Galaxy Tab'][Math.floor(Math.random() * 4)],
+                                        type: 'smartphone',
+                                        user: 'New User',
+                                        os: ['iOS 16', 'Android 13', 'Windows 11'][Math.floor(Math.random() * 3)],
+                                        battery: Math.floor(Math.random() * 50) + 50,
+                                        status: 'active',
+                                        ip: `192.168.1.${Math.floor(Math.random() * 50) + 150}`,
+                                        lastSeen: 'Just now',
+                                        features: {
+                                            camera: { front: true, rear: true, status: 'inactive', quality: '1080p' },
+                                            audio: { status: 'inactive', sensitivity: 'medium' },
+                                            location: { status: 'inactive', accuracy: 'high' },
+                                            sms: { status: 'inactive', count: 0 },
+                                            calls: { status: 'inactive', count: 0 }
+                                        },
+                                        connection: { signal: 'good', latency: 60 }
+                                    };
+                                    
+                                    // Add to devices array
+                                    this.state.devices.push(newDevice);
+                                    
+                                    // Update UI
+                                    this.renderDevices();
+                                    this.updateStats();
+                                    
+                                    // Reset button
+                                    this.addDeviceBtn.innerHTML = originalHTML;
+                                    this.addDeviceBtn.disabled = false;
+                                    
+                                    // Log activity
+                                    this.logActivity(
+                                        'system',
+                                        'Device Manager',
+                                        'new device paired',
+                                        `${newDevice.name} • ${newDevice.ip}`
+                                    );
+                                    
+                                    // Show toast
+                                    this.showToast('Device Added', `${newDevice.name} successfully paired`, 'success');
+                                }, 1500);
+                            }, 1500);
+                        }, 1500);
+                    }
+                );
+            }
+            
+            refreshAllDevices() {
+                // Show loading state
+                const originalHTML = this.refreshDevicesBtn.innerHTML;
+                this.refreshDevicesBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                this.refreshDevicesBtn.disabled = true;
+                
+                // Simulate refresh process
+                setTimeout(() => {
+                    // Randomly update device statuses
+                    this.state.devices.forEach(device => {
+                        if (Math.random() < 0.3) {
+                            if (device.status === 'active' && Math.random() < 0.2) {
+                                device.status = 'idle';
+                                device.lastSeen = 'Just now';
+                            } else if (device.status === 'idle' && Math.random() < 0.4) {
+                                device.status = 'active';
+                                device.lastSeen = 'Just now';
+                            }
+                            
+                            // Update battery randomly
+                            const batteryChange = Math.floor(Math.random() * 10) - 5;
+                            device.battery = Math.max(0, Math.min(100, device.battery + batteryChange));
+                        }
+                    });
+                    
+                    // Update UI
+                    this.renderDevices();
+                    
+                    // Reset button
+                    this.refreshDevicesBtn.innerHTML = originalHTML;
+                    this.refreshDevicesBtn.disabled = false;
+                    
+                    // Log activity
+                    this.logActivity(
+                        'system',
+                        'Device Manager',
+                        'device list refreshed',
+                        `${this.state.devices.length} devices synchronized`
+                    );
+                    
+                    // Show toast
+                    this.showToast('Devices Refreshed', 'Device status updated', 'info');
+                }, 2000);
+            }
+            
+            scanNetwork() {
+                // Show loading state
+                const originalHTML = this.scanNetworkBtn.innerHTML;
+                this.scanNetworkBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+                this.scanNetworkBtn.disabled = true;
+                
+                // Simulate network scan
+                setTimeout(() => {
+                    this.scanNetworkBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                    
+                    setTimeout(() => {
+                        // Generate random scan results
+                        const foundDevices = Math.floor(Math.random() * 4);
+                        const vulnerabilities = Math.floor(Math.random() * 3);
+                        
+                        // Reset button
+                        this.scanNetworkBtn.innerHTML = originalHTML;
+                        this.scanNetworkBtn.disabled = false;
+                        
+                        // Show results
+                        this.showConfirmation(
+                            'Network Scan Complete',
+                            `Network scan completed successfully.<br><br>
+                            <strong>Results:</strong><br>
+                            • Devices Found: ${foundDevices}<br>
+                            • Security Vulnerabilities: ${vulnerabilities}<br>
+                            • Open Ports: ${Math.floor(Math.random() * 5)}<br>
+                            • Bandwidth Usage: ${(Math.random() * 30 + 10).toFixed(1)}%<br><br>
+                            ${foundDevices > 0 ? 'New devices available for pairing.' : 'No new devices detected.'}`,
+                            () => this.closeModal()
+                        );
+                        
+                        // Log activity
+                        this.logActivity(
+                            'system',
+                            'Network Scanner',
+                            'network scan completed',
+                            `${foundDevices} devices found • ${vulnerabilities} vulnerabilities`
+                        );
+                    }, 1500);
+                }, 1500);
+            }
+            
+            exportActivityLogs() {
+                // Show loading state
+                const originalHTML = this.exportLogsBtn.innerHTML;
+                this.exportLogsBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+                this.exportLogsBtn.disabled = true;
+                
+                // Simulate export process
+                setTimeout(() => {
+                    // Create log file content
+                    const logContent = this.state.activityLog
+                        .map(log => `${new Date(log.timestamp).toISOString()} | ${log.type.toUpperCase()} | ${log.device} | ${log.action} | ${log.details}`)
+                        .join('\n');
+                    
+                    // Create download link
+                    const blob = new Blob([logContent], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `monitoring_logs_${new Date().toISOString().split('T')[0]}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    // Reset button
+                    this.exportLogsBtn.innerHTML = originalHTML;
+                    this.exportLogsBtn.disabled = false;
+                    
+                    // Log activity
+                    this.logActivity(
+                        'system',
+                        'Export Manager',
+                        'logs exported',
+                        `${this.state.activityLog.length} entries • TXT format`
+                    );
+                    
+                    // Show toast
+                    this.showToast('Logs Exported', 'Monitoring logs downloaded', 'success');
+                }, 1500);
+            }
+            
+            clearActivityLog() {
+                this.showConfirmation(
+                    'Clear Activity Log',
+                    'Are you sure you want to clear all activity logs?<br><br>This action cannot be undone.',
+                    () => {
+                        // Clear with animation
+                        const items = this.activityLog.querySelectorAll('.feed-item');
+                        items.forEach((item, index) => {
+                            setTimeout(() => {
+                                item.style.opacity = '0';
+                                item.style.transform = 'translateX(100px)';
+                                setTimeout(() => item.remove(), 300);
+                            }, index * 100);
+                        });
+                        
+                        // Clear state after animation
+                        setTimeout(() => {
+                            this.state.activityLog = [];
+                            this.logActivity(
+                                'system',
+                                'Activity Log',
+                                'cleared',
+                                'All activity logs cleared by administrator'
+                            );
+                            
+                            this.showToast('Log Cleared', 'All activity logs have been cleared', 'warning');
+                        }, items.length * 100 + 300);
+                    }
+                );
+            }
+            
+            filterActivityLog() {
+                const filterOptions = ['All', 'Camera', 'Audio', 'Location', 'SMS', 'Calls', 'System'];
+                let filterHTML = '<strong>Filter by type:</strong><br><br>';
+                filterOptions.forEach(option => {
+                    filterHTML += `<label style="display: block; margin: 5px 0;">
+                        <input type="radio" name="logFilter" value="${option.toLowerCase()}" ${option === 'All' ? 'checked' : ''}>
+                        ${option}
+                    </label>`;
+                });
+                
+                this.showConfirmation(
+                    'Filter Activity Log',
+                    filterHTML,
+                    () => {
+                        const selectedFilter = document.querySelector('input[name="logFilter"]:checked').value;
+                        this.applyLogFilter(selectedFilter);
+                        this.showToast('Filter Applied', `Showing ${selectedFilter === 'all' ? 'all' : selectedFilter} activities`, 'info');
+                    }
+                );
+            }
+            
+            applyLogFilter(filterType) {
+                const filteredLogs = filterType === 'all' 
+                    ? this.state.activityLog 
+                    : this.state.activityLog.filter(log => log.type === filterType);
+                
+                this.renderActivityLog(filteredLogs);
+            }
+            
+            // ==================== UI FUNCTIONS ====================
+            
+            renderActivityLog(logs = this.state.activityLog) {
+                this.activityLog.innerHTML = '';
+                
+                logs.forEach(log => {
+                    const timeAgo = this.getTimeAgo(log.timestamp);
+                    
+                    const item = document.createElement('li');
+                    item.className = 'feed-item';
+                    item.innerHTML = `
+                        <div class="feed-icon-container" style="background-color: ${log.color}20; border-color: ${log.color}30;">
+                            <i class="fas ${log.icon} feed-icon-small" style="color: ${log.color};"></i>
+                        </div>
+                        <div class="feed-content">
+                            <div class="feed-text">
+                                <strong>${log.device}</strong>: ${log.action} ${log.details ? `- ${log.details}` : ''}
+                            </div>
+                            <div class="feed-time">${timeAgo}</div>
+                        </div>
+                    `;
+                    
+                    this.activityLog.appendChild(item);
+                });
+            }
+            
+            logActivity(type, device, action, details) {
+                const colors = {
+                    camera: '#3b82f6',
+                    audio: '#f59e0b',
+                    location: '#10b981',
+                    sms: '#8b5cf6',
+                    calls: '#ef4444',
+                    keylogger: '#ec4899',
+                    clipboard: '#6366f1',
+                    system: '#64748b'
+                };
+                
+                const icons = {
+                    camera: 'fa-video',
+                    audio: 'fa-microphone',
+                    location: 'fa-map-marker-alt',
+                    sms: 'fa-sms',
+                    calls: 'fa-phone',
+                    keylogger: 'fa-keyboard',
+                    clipboard: 'fa-clipboard',
+                    system: 'fa-cog'
+                };
+                
+                const activity = {
+                    id: Date.now(),
+                    type,
+                    device,
+                    action,
+                    details,
+                    timestamp: Date.now(),
+                    icon: icons[type] || 'fa-info-circle',
+                    color: colors[type] || '#64748b'
+                };
+                
+                this.state.activityLog.unshift(activity);
+                
+                // Keep only last 20 entries
+                if (this.state.activityLog.length > 20) {
+                    this.state.activityLog.pop();
+                }
+                
+                // Update UI
+                this.renderActivityLog();
+            }
+            
+            updateStats() {
+                // Update active devices count
+                const activeDevices = this.state.devices.filter(d => d.status === 'active').length;
+                this.activeDevicesCount.textContent = activeDevices;
+                
+                // Update live feeds count
+                const totalFeeds = Object.values(this.state.activeFeeds).reduce((a, b) => a + b, 0);
+                this.liveFeedsCount.textContent = totalFeeds;
+                this.liveFeedsStatus.textContent = `${this.state.activeFeeds.camera} streaming now`;
+                
+                // Animate updates
+                this.animateUpdate(this.activeDevicesCount);
+                this.animateUpdate(this.liveFeedsCount);
+            }
+            
+            animateUpdate(element) {
+                element.style.transform = 'scale(1.1)';
+                element.style.transition = 'transform 0.3s ease';
+                setTimeout(() => {
+                    element.style.transform = 'scale(1)';
+                }, 300);
+            }
+            
+            // ==================== UTILITY FUNCTIONS ====================
+            
+            getTimeAgo(timestamp) {
+                const seconds = Math.floor((Date.now() - timestamp) / 1000);
+                
+                if (seconds < 60) return 'Just now';
+                if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+                if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+                return `${Math.floor(seconds / 86400)} days ago`;
+            }
+            
+            showConfirmation(title, message, confirmCallback, showCancel = true) {
+                this.modalTitle.textContent = title;
+                this.modalMessage.innerHTML = message;
+                
+                // Store callback
+                this.state.pendingAction = confirmCallback;
+                
+                // Show/hide cancel button
+                this.modalCancel.style.display = showCancel ? 'flex' : 'none';
+                
+                // Show modal
+                this.confirmationModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                
+                // Fix scroll for modal
+                const modalContent = document.querySelector('.modal-content');
+                if (modalContent) {
+                    modalContent.style.maxHeight = '80vh';
+                    modalContent.style.overflowY = 'auto';
+                }
+            }
+            
+            closeModal() {
+                this.confirmationModal.classList.remove('active');
+                this.state.pendingAction = null;
+                document.body.style.overflow = '';
+            }
+            
+            confirmModalAction() {
+                if (this.state.pendingAction) {
+                    this.state.pendingAction();
+                }
+                this.closeModal();
+            }
+            
+            showToast(title, message, type = 'info') {
+                const toastId = `toast-${this.toastId++}`;
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.id = toastId;
+                
+                const icons = {
+                    success: 'fa-check-circle',
+                    error: 'fa-exclamation-circle',
+                    warning: 'fa-exclamation-triangle',
+                    info: 'fa-info-circle'
+                };
+                
+                const colors = {
+                    success: '#10b981',
+                    error: '#ef4444',
+                    warning: '#f59e0b',
+                    info: '#3b82f6'
+                };
+                
+                toast.innerHTML = `
+                    <div class="toast-icon" style="color: ${colors[type]}">
+                        <i class="fas ${icons[type]}"></i>
+                    </div>
+                    <div class="toast-content">
+                        <div class="toast-title">${title}</div>
+                        <div class="toast-message">${message}</div>
+                    </div>
+                    <button class="toast-close" onclick="app.closeToast('${toastId}')">&times;</button>
+                `;
+                
+                toast.style.borderLeftColor = colors[type];
+                this.toastContainer.appendChild(toast);
+                
+                // Show toast
+                setTimeout(() => toast.classList.add('show'), 10);
+                
+                // Auto remove
+                const autoRemove = setTimeout(() => this.closeToast(toastId), 5000);
+                
+                // Pause auto-remove on hover
+                toast.addEventListener('mouseenter', () => clearTimeout(autoRemove));
+                toast.addEventListener('mouseleave', () => {
+                    setTimeout(() => this.closeToast(toastId), 5000);
+                });
+            }
+            
+            closeToast(toastId) {
+                const toast = document.getElementById(toastId);
+                if (toast) {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }
+            
+            addNotification() {
+                this.state.notifications++;
+                this.notificationCount.textContent = this.state.notifications;
+                this.notificationCount.style.display = 'flex';
+                
+                // Pulse animation
+                this.notificationCount.style.animation = 'none';
+                setTimeout(() => {
+                    this.notificationCount.style.animation = 'pulse 0.5s';
+                }, 10);
+            }
+            
+            clearNotifications() {
+                if (this.state.notifications > 0) {
+                    this.state.notifications = 0;
+                    this.notificationCount.textContent = '0';
+                    this.notificationCount.style.display = 'none';
+                    
+                    this.logActivity(
+                        'system',
+                        'Notifications',
+                        'cleared',
+                        'All notifications cleared'
+                    );
+                    
+                    this.showToast('Notifications Cleared', 'All notifications have been cleared', 'info');
+                }
+            }
+            
+            switchPage(page) {
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === page);
+                });
+                
+                const titles = {
+                    dashboard: 'Monitoring Dashboard',
+                    liveFeeds: 'Live Camera Feeds',
+                    audio: 'Audio Monitoring',
+                    location: 'Location Tracking',
+                    smartphones: 'Smartphone Devices',
+                    laptops: 'Laptop Devices',
+                    tablets: 'Tablet Devices',
+                    desktops: 'Desktop Computers',
+                    activity: 'Activity Logs',
+                    storage: 'Data Storage',
+                    settings: 'System Settings'
+                };
+                
+                document.getElementById('pageTitle').textContent = titles[page] || 'Dashboard';
+                this.showToast('Page Changed', `Switched to ${titles[page] || 'Dashboard'}`, 'info');
+                
+                // Close sidebar on mobile after navigation
+                if (this.state.isMobile) {
+                    this.closeSidebar();
+                }
+            }
+            
+            filterDevices(query) {
+                const filtered = this.state.devices.filter(device =>
+                    device.name.toLowerCase().includes(query.toLowerCase()) ||
+                    device.user.toLowerCase().includes(query.toLowerCase()) ||
+                    device.type.toLowerCase().includes(query.toLowerCase()) ||
+                    device.ip.toLowerCase().includes(query.toLowerCase())
+                );
+                
+                this.devicesGrid.innerHTML = '';
+                filtered.forEach(device => {
+                    const deviceCard = this.createDeviceCard(device);
+                    this.devicesGrid.appendChild(deviceCard);
+                });
+                
+                // Show message if no results
+                if (filtered.length === 0 && query.trim() !== '') {
+                    this.devicesGrid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
+                            <i class="fas fa-search" style="font-size: 48px; margin-bottom: 15px; opacity: 0.5;"></i>
+                            <div style="font-size: 16px; margin-bottom: 8px;">No devices found</div>
+                            <div style="font-size: 14px;">Try different search terms</div>
+                        </div>
+                    `;
+                }
+            }
+            
+            handleStatCardClick(e, stat) {
+                const actions = {
+                    devices: () => this.showConfirmation(
+                        'Device Statistics',
+                        `<strong>Active Devices:</strong> ${this.state.devices.filter(d => d.status === 'active').length}<br>
+                        <strong>Total Devices:</strong> ${this.state.devices.length}<br>
+                        <strong>Idle Devices:</strong> ${this.state.devices.filter(d => d.status === 'idle').length}<br>
+                        <strong>Average Battery:</strong> ${(this.state.devices.reduce((a, b) => a + b.battery, 0) / this.state.devices.length).toFixed(1)}%`,
+                        () => this.closeModal()
+                    ),
+                    feeds: () => this.showConfirmation(
+                        'Live Feeds Status',
+                        `<strong>Camera Feeds:</strong> ${this.state.activeFeeds.camera}<br>
+                        <strong>Audio Streams:</strong> ${this.state.activeFeeds.audio}<br>
+                        <strong>Location Tracking:</strong> ${this.state.activeFeeds.location}<br>
+                        <strong>SMS Monitoring:</strong> ${this.state.activeFeeds.sms}<br>
+                        <strong>Call Logging:</strong> ${this.state.activeFeeds.calls}<br>
+                        <strong>Total Active Feeds:</strong> ${Object.values(this.state.activeFeeds).reduce((a, b) => a + b, 0)}`,
+                        () => this.closeModal()
+                    ),
+                    storage: () => this.showConfirmation(
+                        'Storage Analysis',
+                        `<strong>Used Storage:</strong> ${this.state.storageUsed} TB<br>
+                        <strong>Available Storage:</strong> ${(5 - this.state.storageUsed).toFixed(1)} TB<br>
+                        <strong>Usage Trend:</strong> Increasing 5% monthly<br>
+                        <strong>Largest Data:</strong> Camera recordings (1.2 TB)<br>
+                        <strong>Auto-cleanup:</strong> Enabled (30 days retention)`,
+                        () => this.closeModal()
+                    ),
+                    uptime: () => this.showConfirmation(
+                        'System Health',
+                        `<strong>Uptime:</strong> 99.8%<br>
+                        <strong>Server Status:</strong> All servers operational<br>
+                        <strong>Network Latency:</strong> 45ms average<br>
+                        <strong>Last Incident:</strong> 15 days ago<br>
+                        <strong>Backup Status:</strong> Last backup 2 hours ago<br>
+                        <strong>Security Status:</strong> No threats detected`,
+                        () => this.closeModal()
+                    )
+                };
+                
+                if (actions[stat]) {
+                    actions[stat]();
+                }
+            }
+            
+            showUserMenu() {
+                this.showConfirmation(
+                    'User Profile',
+                    `<strong>System Administrator</strong><br>
+                    <strong>Role:</strong> Full Access<br>
+                    <strong>Last Login:</strong> Today, 08:30<br>
+                    <strong>Session Duration:</strong> ${Math.floor((Date.now() - this.state.sessionStart) / 3600000)}h<br>
+                    <strong>Permissions:</strong> All monitoring features<br><br>
+                    <button class="btn" style="width: 100%; margin-top: 10px;" onclick="app.logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>`,
+                    () => this.closeModal(),
+                    false
+                );
+            }
+            
+            logout() {
+                this.showConfirmation(
+                    'Confirm Logout',
+                    'Are you sure you want to logout?<br><br>All active monitoring sessions will be terminated.',
+                    () => {
+                        // Terminate all active feeds
+                        Object.keys(this.state.activeFeeds).forEach(key => {
+                            this.state.activeFeeds[key] = 0;
+                        });
+                        
+                        // Deactivate all device features
+                        this.state.devices.forEach(device => {
+                            Object.keys(device.features).forEach(feature => {
+                                if (device.features[feature].status) {
+                                    device.features[feature].status = 'inactive';
+                                }
+                            });
+                        });
+                        
+                        // Update UI
+                        this.renderDevices();
+                        this.updateStats();
+                        
+                        // Show logout message
+                        this.showToast('Logged Out', 'All monitoring sessions terminated', 'info');
+                        this.closeModal();
+                    }
+                );
+            }
+            
+            // ==================== REAL-TIME UPDATES ====================
+            
+            startRealTimeUpdates() {
+                // Update connection status
+                setInterval(() => {
+                    if (Math.random() < 0.05) { // 5% chance of connection issue
+                        this.connectionStatus.textContent = 'Connection unstable • Retrying...';
+                        this.connectionStatus.style.color = '#f59e0b';
+                        
+                        setTimeout(() => {
+                            this.connectionStatus.textContent = 'Connected • All systems active';
+                            this.connectionStatus.style.color = '';
+                        }, 3000);
+                        
+                        this.logActivity(
+                            'system',
+                            'Network',
+                            'connection issue',
+                            'Temporary network instability detected'
+                        );
+                    }
+                }, 30000);
+                
+                // Simulate random device updates
+                setInterval(() => {
+                    this.state.devices.forEach(device => {
+                        if (device.status === 'active' && Math.random() < 0.1) {
+                            // Random battery drain
+                            device.battery = Math.max(0, device.battery - Math.random());
+                            
+                            // Occasionally log activity
+                            if (Math.random() < 0.05) {
+                                const activities = [
+                                    'Device ping successful',
+                                    'Data synchronization complete',
+                                    'Security check passed',
+                                    'Connection optimized'
+                                ];
+                                const activity = activities[Math.floor(Math.random() * activities.length)];
+                                
+                                this.logActivity(
+                                    'system',
+                                    device.name,
+                                    'status update',
+                                    activity
+                                );
+                            }
+                        }
+                    });
+                    
+                    // Update UI if needed
+                    this.renderDevices();
+                }, 60000); // Every minute
+            }
+        }
+        
+        // Initialize the app when page loads
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new MonitoringApp();
+            window.app = app;
+            
+            // Initial toast
+            setTimeout(() => {
+                app.showToast('System Online', 'SecureVision Pro monitoring system initialized', 'success');
+            }, 1000);
+            
+            // Fix scroll on load
+            window.addEventListener('load', () => {
+                setTimeout(() => app.fixScrollIssue(), 500);
+            });
+        });
+        
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                // Page is hidden
+                console.log('App is in background');
+            } else {
+                // Page is visible
+                console.log('App is in foreground');
+                if (app && app.state.sessionStart) {
+                    const sessionDuration = Math.floor((Date.now() - app.state.sessionStart) / 3600000);
+                    console.log(`Session duration: ${sessionDuration}h`);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
